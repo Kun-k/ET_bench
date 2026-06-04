@@ -1,0 +1,635 @@
+{
+  "primitive_categories": [
+    {
+      "id": "A",
+      "name": "接触类",
+      "description": "建立或维持与目标物、环境表面的稳定接触。"
+    },
+    {
+      "id": "B",
+      "name": "抓放类",
+      "description": "对物体进行抓取、保持、搬运和定姿放置。"
+    },
+    {
+      "id": "C",
+      "name": "施力类",
+      "description": "沿指定方向、位置或接触区域施加可控力。"
+    },
+    {
+      "id": "D",
+      "name": "动态交互类",
+      "description": "处理运动目标、柔性材料或状态快速变化的对象。"
+    },
+    {
+      "id": "E",
+      "name": "工具使用类",
+      "description": "借助工具完成夹持、压合、切割、定位等操作。"
+    },
+    {
+      "id": "F",
+      "name": "复合类",
+      "description": "由多个元动作按时序组合构成的局部任务。"
+    }
+  ],
+  "primitive_actions": [
+    {
+      "id": "grasp_friction",
+      "name": "摩擦约束抓取",
+      "category_id": "B",
+      "m_level": 2,
+      "t_level": 3,
+      "e_level": 2,
+      "objective": "在不同摩擦系数和材料表面条件下稳定抓取纸盒板或物体。",
+      "metrics": [
+        "抓取成功率",
+        "滑移距离",
+        "夹持力峰值",
+        "抓取姿态偏差"
+      ],
+      "params_schema": [
+        {
+          "key": "object_shape",
+          "type": "enum",
+          "choices": [
+            "长方体",
+            "薄片",
+            "圆柱",
+            "不规则片材"
+          ]
+        },
+        {
+          "key": "friction_coefficient",
+          "type": "float",
+          "min": 0.12,
+          "max": 0.85
+        },
+        {
+          "key": "object_mass_g",
+          "type": "int",
+          "min": 20,
+          "max": 900
+        }
+      ]
+    },
+    {
+      "id": "grasp_shape_pose",
+      "name": "形状姿态适配抓取",
+      "category_id": "B",
+      "m_level": 3,
+      "t_level": 3,
+      "e_level": 2,
+      "objective": "根据物体外形、厚度、初始姿态选择抓取点和抓取姿态。",
+      "metrics": [
+        "候选抓取点正确率",
+        "姿态调整次数",
+        "抓取后姿态稳定性"
+      ],
+      "params_schema": [
+        {
+          "key": "initial_pose",
+          "type": "enum",
+          "choices": [
+            "正放",
+            "斜放",
+            "边缘翘起",
+            "部分遮挡"
+          ]
+        },
+        {
+          "key": "edge_height_mm",
+          "type": "float",
+          "min": 0,
+          "max": 25
+        },
+        {
+          "key": "target_thickness_mm",
+          "type": "float",
+          "min": 0.3,
+          "max": 3
+        }
+      ]
+    },
+    {
+      "id": "place_pose",
+      "name": "定姿放置",
+      "category_id": "B",
+      "m_level": 3,
+      "t_level": 2,
+      "e_level": 2,
+      "objective": "将目标物放置到指定区域并满足方向、位置和姿态要求。",
+      "metrics": [
+        "放置位置误差",
+        "方向误差",
+        "放置后稳定时间"
+      ],
+      "params_schema": [
+        {
+          "key": "target_x_cm",
+          "type": "float",
+          "min": 0,
+          "max": 120
+        },
+        {
+          "key": "target_y_cm",
+          "type": "float",
+          "min": 0,
+          "max": 80
+        },
+        {
+          "key": "orientation_deg",
+          "type": "int",
+          "min": 0,
+          "max": 180
+        }
+      ]
+    },
+    {
+      "id": "crease_align",
+      "name": "折线对齐",
+      "category_id": "A",
+      "m_level": 3,
+      "t_level": 4,
+      "e_level": 2,
+      "objective": "识别纸盒压痕线并将待折区域与折叠参考边对齐。",
+      "metrics": [
+        "折线识别准确率",
+        "边线对齐误差",
+        "折前定位时长"
+      ],
+      "params_schema": [
+        {
+          "key": "crease_visibility",
+          "type": "enum",
+          "choices": [
+            "清晰",
+            "浅压痕",
+            "局部遮挡"
+          ]
+        },
+        {
+          "key": "crease_angle_deg",
+          "type": "int",
+          "min": 0,
+          "max": 90
+        },
+        {
+          "key": "alignment_tolerance_mm",
+          "type": "float",
+          "min": 1,
+          "max": 8
+        }
+      ]
+    },
+    {
+      "id": "fold_press",
+      "name": "折边压合",
+      "category_id": "C",
+      "m_level": 3,
+      "t_level": 3,
+      "e_level": 3,
+      "objective": "沿折线对纸板施加稳定压力，使折边达到指定角度。",
+      "metrics": [
+        "折叠角度误差",
+        "施力稳定性",
+        "纸板破损率"
+      ],
+      "params_schema": [
+        {
+          "key": "target_fold_angle_deg",
+          "type": "int",
+          "min": 45,
+          "max": 180
+        },
+        {
+          "key": "press_force_n",
+          "type": "float",
+          "min": 1,
+          "max": 25
+        },
+        {
+          "key": "paper_thickness_mm",
+          "type": "float",
+          "min": 0.3,
+          "max": 1.5
+        }
+      ]
+    },
+    {
+      "id": "lock_tab_insert",
+      "name": "锁舌插入",
+      "category_id": "C",
+      "m_level": 4,
+      "t_level": 4,
+      "e_level": 3,
+      "objective": "将纸盒锁舌或插片插入对应槽位并完成锁定。",
+      "metrics": [
+        "插入一次成功率",
+        "插入深度误差",
+        "槽位损伤率"
+      ],
+      "params_schema": [
+        {
+          "key": "slot_width_mm",
+          "type": "float",
+          "min": 4,
+          "max": 18
+        },
+        {
+          "key": "tab_width_mm",
+          "type": "float",
+          "min": 3,
+          "max": 16
+        },
+        {
+          "key": "insertion_angle_deg",
+          "type": "int",
+          "min": 0,
+          "max": 35
+        }
+      ]
+    },
+    {
+      "id": "fold_sequence_plan",
+      "name": "多步折叠序列",
+      "category_id": "F",
+      "m_level": 4,
+      "t_level": 5,
+      "e_level": 3,
+      "objective": "根据纸盒结构规划折叠顺序，并在中间状态变化时完成调整。",
+      "metrics": [
+        "步骤顺序正确率",
+        "中间状态恢复能力",
+        "总任务完成时长"
+      ],
+      "params_schema": [
+        {
+          "key": "step_count",
+          "type": "int",
+          "min": 3,
+          "max": 12
+        },
+        {
+          "key": "branching_choice_count",
+          "type": "int",
+          "min": 0,
+          "max": 4
+        },
+        {
+          "key": "disturbance_level",
+          "type": "enum",
+          "choices": [
+            "无",
+            "轻微位移",
+            "折边回弹",
+            "目标遮挡"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "surface_wipe",
+      "name": "平面擦拭",
+      "category_id": "A",
+      "m_level": 2,
+      "t_level": 2,
+      "e_level": 2,
+      "objective": "按覆盖率和接触压力要求完成表面擦拭。",
+      "metrics": [
+        "覆盖率",
+        "残留率",
+        "接触压力稳定性"
+      ],
+      "params_schema": [
+        {
+          "key": "surface_area_cm2",
+          "type": "int",
+          "min": 400,
+          "max": 5000
+        },
+        {
+          "key": "stain_count",
+          "type": "int",
+          "min": 1,
+          "max": 12
+        }
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "fold_carton",
+      "name": "折叠纸盒成型",
+      "domain": "物流包装",
+      "skill_level": "A2",
+      "action_ids": [
+        "grasp_friction",
+        "grasp_shape_pose",
+        "crease_align",
+        "fold_press",
+        "lock_tab_insert",
+        "fold_sequence_plan",
+        "place_pose"
+      ],
+      "params_schema": [
+        {
+          "key": "carton_type",
+          "type": "enum",
+          "choices": [
+            "飞机盒",
+            "开槽盒",
+            "锁底盒"
+          ]
+        },
+        {
+          "key": "blank_length_mm",
+          "type": "int",
+          "min": 180,
+          "max": 700
+        },
+        {
+          "key": "blank_width_mm",
+          "type": "int",
+          "min": 120,
+          "max": 500
+        },
+        {
+          "key": "workstation_layout",
+          "type": "enum",
+          "choices": [
+            "单工位",
+            "双工位",
+            "传送带旁路"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pack_box",
+      "name": "包装盒打包",
+      "domain": "物流搬运",
+      "skill_level": "A2",
+      "action_ids": [
+        "grasp_friction",
+        "place_pose",
+        "lock_tab_insert"
+      ],
+      "params_schema": [
+        {
+          "key": "box_length_cm",
+          "type": "float",
+          "min": 15,
+          "max": 80
+        },
+        {
+          "key": "box_width_cm",
+          "type": "float",
+          "min": 10,
+          "max": 60
+        },
+        {
+          "key": "box_height_cm",
+          "type": "float",
+          "min": 8,
+          "max": 50
+        },
+        {
+          "key": "target_zone",
+          "type": "enum",
+          "choices": [
+            "A区",
+            "B区",
+            "C区"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "home_table_clean",
+      "name": "家庭桌面清洁",
+      "domain": "家庭服务",
+      "skill_level": "A1",
+      "action_ids": [
+        "surface_wipe",
+        "place_pose"
+      ],
+      "params_schema": [
+        {
+          "key": "table_length_cm",
+          "type": "float",
+          "min": 50,
+          "max": 180
+        },
+        {
+          "key": "stain_count",
+          "type": "int",
+          "min": 1,
+          "max": 12
+        }
+      ]
+    }
+  ],
+  "question_instances": [
+    {
+      "id": "qi_fold_grasp_001",
+      "title": "低摩擦覆膜纸盒板抓取",
+      "scenario_id": "fold_carton",
+      "action_id": "grasp_friction",
+      "params": {
+        "object_shape": "薄片",
+        "friction_coefficient": 0.18,
+        "object_mass_g": 85
+      },
+      "evaluation_focus": [
+        "抓取成功率>=95%",
+        "滑移距离<=5mm",
+        "夹持力峰值<=12N"
+      ],
+      "difficulty": "M2-T3-E2"
+    },
+    {
+      "id": "qi_fold_grasp_002",
+      "title": "边缘翘起纸板姿态适配抓取",
+      "scenario_id": "fold_carton",
+      "action_id": "grasp_shape_pose",
+      "params": {
+        "initial_pose": "边缘翘起",
+        "edge_height_mm": 12.5,
+        "target_thickness_mm": 0.7
+      },
+      "evaluation_focus": [
+        "候选抓取点正确率>=90%",
+        "姿态调整次数<=2",
+        "抓取后姿态稳定"
+      ],
+      "difficulty": "M3-T3-E2"
+    },
+    {
+      "id": "qi_fold_align_001",
+      "title": "浅压痕折线识别与对齐",
+      "scenario_id": "fold_carton",
+      "action_id": "crease_align",
+      "params": {
+        "crease_visibility": "浅压痕",
+        "crease_angle_deg": 45,
+        "alignment_tolerance_mm": 3
+      },
+      "evaluation_focus": [
+        "折线识别准确率>=92%",
+        "边线对齐误差<=3mm",
+        "折前定位时长<=15s"
+      ],
+      "difficulty": "M3-T4-E2"
+    },
+    {
+      "id": "qi_fold_align_002",
+      "title": "局部遮挡折线对齐",
+      "scenario_id": "fold_carton",
+      "action_id": "crease_align",
+      "params": {
+        "crease_visibility": "局部遮挡",
+        "crease_angle_deg": 90,
+        "alignment_tolerance_mm": 4.5
+      },
+      "evaluation_focus": [
+        "可见折线推断正确",
+        "边线对齐误差<=5mm",
+        "无需人工复位"
+      ],
+      "difficulty": "M3-T4-E3"
+    },
+    {
+      "id": "qi_fold_press_001",
+      "title": "厚纸板90度折边压合",
+      "scenario_id": "fold_carton",
+      "action_id": "fold_press",
+      "params": {
+        "target_fold_angle_deg": 90,
+        "press_force_n": 8.5,
+        "paper_thickness_mm": 1
+      },
+      "evaluation_focus": [
+        "折叠角度误差<=4度",
+        "施力波动<=15%",
+        "纸板破损率=0"
+      ],
+      "difficulty": "M3-T3-E3"
+    },
+    {
+      "id": "qi_fold_press_002",
+      "title": "180度翻折压平",
+      "scenario_id": "fold_carton",
+      "action_id": "fold_press",
+      "params": {
+        "target_fold_angle_deg": 180,
+        "press_force_n": 14,
+        "paper_thickness_mm": 0.8
+      },
+      "evaluation_focus": [
+        "回弹角<=8度",
+        "压合后无明显折裂",
+        "单次动作时长<=8s"
+      ],
+      "difficulty": "M3-T3-E3"
+    },
+    {
+      "id": "qi_fold_lock_001",
+      "title": "锁底盒锁舌插入",
+      "scenario_id": "fold_carton",
+      "action_id": "lock_tab_insert",
+      "params": {
+        "slot_width_mm": 8,
+        "tab_width_mm": 7.2,
+        "insertion_angle_deg": 12
+      },
+      "evaluation_focus": [
+        "插入一次成功率>=90%",
+        "插入深度误差<=2mm",
+        "槽位损伤率=0"
+      ],
+      "difficulty": "M4-T4-E3"
+    },
+    {
+      "id": "qi_fold_plan_001",
+      "title": "飞机盒六步折叠序列",
+      "scenario_id": "fold_carton",
+      "action_id": "fold_sequence_plan",
+      "params": {
+        "step_count": 6,
+        "branching_choice_count": 1,
+        "disturbance_level": "折边回弹"
+      },
+      "evaluation_focus": [
+        "步骤顺序正确率>=95%",
+        "回弹后可恢复",
+        "总任务时长<=95s"
+      ],
+      "difficulty": "M4-T5-E3"
+    },
+    {
+      "id": "qi_fold_plan_002",
+      "title": "锁底盒十步折叠序列",
+      "scenario_id": "fold_carton",
+      "action_id": "fold_sequence_plan",
+      "params": {
+        "step_count": 10,
+        "branching_choice_count": 3,
+        "disturbance_level": "目标遮挡"
+      },
+      "evaluation_focus": [
+        "关键步骤无跳步",
+        "遮挡下恢复规划",
+        "无需人工干预"
+      ],
+      "difficulty": "M4-T5-E4"
+    },
+    {
+      "id": "qi_pack_place_001",
+      "title": "打包后纸盒定姿放置",
+      "scenario_id": "pack_box",
+      "action_id": "place_pose",
+      "params": {
+        "target_x_cm": 48,
+        "target_y_cm": 22,
+        "orientation_deg": 90
+      },
+      "evaluation_focus": [
+        "放置位置误差<=2cm",
+        "方向误差<=5度",
+        "放置后稳定"
+      ],
+      "difficulty": "M3-T2-E2"
+    },
+    {
+      "id": "qi_home_wipe_001",
+      "title": "餐桌多污渍覆盖擦拭",
+      "scenario_id": "home_table_clean",
+      "action_id": "surface_wipe",
+      "params": {
+        "surface_area_cm2": 1800,
+        "stain_count": 8
+      },
+      "evaluation_focus": [
+        "覆盖率>=95%",
+        "残留率<=10%",
+        "碰撞次数=0"
+      ],
+      "difficulty": "M2-T2-E2"
+    },
+    {
+      "id": "qt_test_001",
+      "title": "测试题目001",
+      "scenario_id": "pack_box",
+      "action_id": "grasp_friction",
+      "params": {
+        "object_shape": "长方体",
+        "friction_coefficient": 0.5,
+        "object_mass_g": 120
+      },
+      "evaluation_focus": [
+        "指标1",
+        "指标2"
+      ],
+      "difficulty": "M2-T3-E2"
+    }
+  ]
+}
